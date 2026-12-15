@@ -1,7 +1,7 @@
 
 /* ==========================================
    STUDYSPACE - COMPLETE JAVASCRIPT
-   Custom timer fix + existing features
+   Custom timer + achievements fixes
 ========================================== */
 
 const STORAGE_KEY = "studyspace_personal_planner_v2";
@@ -19,7 +19,8 @@ const defaults = {
   timerDuration: 1500,
   remainingSeconds: 1500,
   timerRunning: false,
-  timerEndAt: null
+  timerEndAt: null,
+  customTimerSet: false
 };
 
 function loadData() {
@@ -43,6 +44,14 @@ let timerDuration = saved.timerDuration || 1500;
 let remainingSeconds = saved.remainingSeconds ?? timerDuration;
 let timerRunning = false;
 let timerEndAt = saved.timerEndAt || null;
+let customTimerSet =
+  typeof saved.customTimerSet === "boolean"
+    ? saved.customTimerSet
+    : timerMode === "custom" &&
+      Number.isInteger(timerDuration) &&
+      timerDuration >= 60 &&
+      timerDuration <= 10800;
+
 let timerInterval = null;
 let editingTaskId = null;
 let editingClassId = null;
@@ -62,7 +71,8 @@ function saveData() {
       timerDuration,
       remainingSeconds,
       timerRunning,
-      timerEndAt
+      timerEndAt,
+      customTimerSet
     }));
 
     saveGardenData();
@@ -110,7 +120,7 @@ function getDaysForWeek(item, week) {
    NAVIGATION
 ========================================== */
 
-const navButtons = document.querySelectorAll(".nav-item");
+const navButtons = document.querySelectorAll(".nav-item, .nav-btn");
 const pages = document.querySelectorAll(".page");
 
 const pageNames = {
@@ -259,9 +269,6 @@ $("settings-theme-toggle")?.addEventListener("change", event => {
   applyDarkMode();
   saveData();
 });
-
-applyPalette(currentTheme);
-applyDarkMode();
 
 /* ==========================================
    TASKS
@@ -1041,7 +1048,6 @@ function formatTime(seconds) {
   return `${String(minutes).padStart(2, "0")}:${String(remaining).padStart(2, "0")}`;
 }
 
-/* This controls whether the custom input is visible. */
 function showCustomTimerArea(show) {
   const area = $("custom-timer-area");
   if (!area) return;
@@ -1139,6 +1145,12 @@ function toggleTimer() {
     timerEndAt = null;
     stopTimerInterval();
   } else {
+    if (timerMode === "custom" && !customTimerSet) {
+      alert("Please set your custom focus time first! ♡");
+      $("custom-minutes")?.focus();
+      return;
+    }
+
     if (remainingSeconds <= 0) {
       remainingSeconds = timerDuration;
     }
@@ -1177,6 +1189,7 @@ function chooseTimerMode(mode) {
   remainingSeconds = timerDuration;
   timerRunning = false;
   timerEndAt = null;
+  customTimerSet = false;
 
   document.querySelectorAll(".timer-mode").forEach(button => {
     button.classList.toggle("active", button.dataset.mode === mode);
@@ -1201,6 +1214,7 @@ document.querySelectorAll(".timer-mode").forEach(button => {
       timerMode = "custom";
       timerRunning = false;
       timerEndAt = null;
+      customTimerSet = false;
 
       document.querySelectorAll(".timer-mode").forEach(item => {
         item.classList.toggle("active", item.dataset.mode === "custom");
@@ -1242,6 +1256,7 @@ $("set-custom-timer").addEventListener("click", () => {
   remainingSeconds = timerDuration;
   timerRunning = false;
   timerEndAt = null;
+  customTimerSet = true;
 
   document.querySelectorAll(".timer-mode").forEach(button => {
     button.classList.toggle("active", button.dataset.mode === "custom");
@@ -1382,6 +1397,10 @@ function saveGardenData() {
   }
 }
 
+/* Apply the saved appearance only after gardenData exists. */
+applyPalette(currentTheme);
+applyDarkMode();
+
 const flowerRewards = [
   { id: "clover", name: "Clover Bloom", emoji: "🍀", minutes: 1, rarity: "Common", description: "A tiny beginning." },
   { id: "tulip", name: "Tulip", emoji: "🌷", minutes: 5, rarity: "Common", description: "A little more progress." },
@@ -1438,17 +1457,22 @@ const gardenAchievements = [
 ];
 
 function updateAchievements() {
+  let changed = false;
+
   gardenAchievements.forEach(item => {
     if (item.check() && !gardenData.achievements.includes(item.id)) {
       gardenData.achievements.push(item.id);
+      changed = true;
     }
   });
 
-  saveGardenData();
+  if (changed) {
+    saveGardenData();
+  }
 }
 
 function renderAchievements() {
-  const container = $("achievement-list");
+  const container = $("garden-achievements") || $("achievement-list");
   if (!container) return;
 
   container.replaceChildren();
@@ -1469,7 +1493,7 @@ function renderAchievements() {
     name.textContent = item.name;
 
     const description = document.createElement("small");
-    description.textContent = unlocked ? "Unlocked!" : item.description;
+    description.textContent = unlocked ? "Unlocked! ♡" : item.description;
 
     details.append(name, description);
     card.append(icon, details);
@@ -1491,6 +1515,21 @@ function createGardenExtras() {
   extras.id = "garden-extras";
   extras.className = "garden-extra-grid";
 
+  const achievementsPanel = $("garden-achievements")
+    ? ""
+    : `
+      <div class="panel">
+        <div class="panel-heading">
+          <div>
+            <h3>Your achievements</h3>
+            <p class="week-helper">Little milestones worth celebrating.</p>
+          </div>
+          <span>🏅</span>
+        </div>
+        <div id="achievement-list" class="achievement-list"></div>
+      </div>
+    `;
+
   extras.innerHTML = `
     <div class="panel">
       <div class="panel-heading">
@@ -1505,16 +1544,7 @@ function createGardenExtras() {
       <p class="garden-note">Select a sticker to add it. Select it again to remove it.</p>
     </div>
 
-    <div class="panel">
-      <div class="panel-heading">
-        <div>
-          <h3>Your achievements</h3>
-          <p class="week-helper">Little milestones worth celebrating.</p>
-        </div>
-        <span>🏅</span>
-      </div>
-      <div id="achievement-list" class="achievement-list"></div>
-    </div>
+    ${achievementsPanel}
   `;
 
   const quoteCard = page.querySelector(".garden-quote-card");
