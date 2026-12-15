@@ -1,6 +1,7 @@
 
 /* ==========================================
    STUDYSPACE - COMPLETE JAVASCRIPT
+   Custom timer fix + existing features
 ========================================== */
 
 const STORAGE_KEY = "studyspace_personal_planner_v2";
@@ -33,7 +34,7 @@ const saved = loadData();
 
 let tasks = Array.isArray(saved.tasks) ? saved.tasks : [];
 let classes = Array.isArray(saved.classes) ? saved.classes : [];
-let darkMode = saved.darkMode;
+let darkMode = Boolean(saved.darkMode);
 let currentTheme = saved.theme || "pink";
 let completedSessions = saved.completedSessions || 0;
 let completedStudyMinutes = saved.completedStudyMinutes || 0;
@@ -51,11 +52,19 @@ const $ = id => document.getElementById(id);
 function saveData() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
-      tasks, classes, darkMode, theme: currentTheme,
-      completedSessions, completedStudyMinutes,
-      timerMode, timerDuration, remainingSeconds,
-      timerRunning, timerEndAt
+      tasks,
+      classes,
+      darkMode,
+      theme: currentTheme,
+      completedSessions,
+      completedStudyMinutes,
+      timerMode,
+      timerDuration,
+      remainingSeconds,
+      timerRunning,
+      timerEndAt
     }));
+
     saveGardenData();
   } catch (error) {
     console.error("StudySpace could not save:", error);
@@ -85,9 +94,11 @@ classes.forEach(item => {
   if (!item.weeklyDays || typeof item.weeklyDays !== "object") {
     item.weeklyDays = {};
   }
+
   if (item.day && !item.weeklyDays[selectedWeekKey]) {
     item.weeklyDays[selectedWeekKey] = [item.day];
   }
+
   delete item.day;
 });
 
@@ -117,9 +128,14 @@ function showPage(name) {
   if (!target) return;
 
   pages.forEach(page => page.classList.toggle("active", page === target));
-  navButtons.forEach(button => button.classList.toggle("active", button.dataset.page === name));
 
-  if ($("page-title")) $("page-title").textContent = pageNames[name] || "StudySpace";
+  navButtons.forEach(button => {
+    button.classList.toggle("active", button.dataset.page === name);
+  });
+
+  if ($("page-title")) {
+    $("page-title").textContent = pageNames[name] || "StudySpace";
+  }
 
   if (name === "calendar") renderCalendar();
   if (name === "dashboard") renderDashboard();
@@ -145,13 +161,18 @@ function updateClock() {
 
   if ($("live-clock")) {
     $("live-clock").textContent = now.toLocaleTimeString([], {
-      hour: "2-digit", minute: "2-digit", second: "2-digit"
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit"
     });
   }
 
   if ($("live-date")) {
     $("live-date").textContent = now.toLocaleDateString([], {
-      weekday: "long", month: "long", day: "numeric", year: "numeric"
+      weekday: "long",
+      month: "long",
+      day: "numeric",
+      year: "numeric"
     });
   }
 }
@@ -165,34 +186,34 @@ setInterval(updateClock, 1000);
 
 const palettes = {
   pink: {
-    background:"#fffafd", surface:"#ffffff", text:"#514852",
-    muted:"#91858f", border:"#f0e6ec", accent:"#d69bb6",
-    soft:"#fceaf2", button:"#dca9c1", sidebar:"#fff1f6"
+    background: "#fffafd", surface: "#ffffff", text: "#514852",
+    muted: "#91858f", border: "#f0e6ec", accent: "#d69bb6",
+    soft: "#fceaf2", button: "#dca9c1", sidebar: "#fff1f6"
   },
   lavender: {
-    background:"#f8f5ff", surface:"#ffffff", text:"#51465f",
-    muted:"#9689a5", border:"#eae2f5", accent:"#a58bd1",
-    soft:"#eee7fb", button:"#aa91df", sidebar:"#f1ebfb"
+    background: "#f8f5ff", surface: "#ffffff", text: "#51465f",
+    muted: "#9689a5", border: "#eae2f5", accent: "#a58bd1",
+    soft: "#eee7fb", button: "#aa91df", sidebar: "#f1ebfb"
   },
   blue: {
-    background:"#f2f9ff", surface:"#ffffff", text:"#435669",
-    muted:"#8498a8", border:"#e0edf7", accent:"#91bfdf",
-    soft:"#e3f2fc", button:"#8dbde0", sidebar:"#eaf5fc"
+    background: "#f2f9ff", surface: "#ffffff", text: "#435669",
+    muted: "#8498a8", border: "#e0edf7", accent: "#91bfdf",
+    soft: "#e3f2fc", button: "#8dbde0", sidebar: "#eaf5fc"
   },
   buttercream: {
-    background:"#fffbee", surface:"#ffffff", text:"#62583f",
-    muted:"#a3987c", border:"#f1ead3", accent:"#dfc477",
-    soft:"#fff4cf", button:"#d9bd69", sidebar:"#fff7df"
+    background: "#fffbee", surface: "#ffffff", text: "#62583f",
+    muted: "#a3987c", border: "#f1ead3", accent: "#dfc477",
+    soft: "#fff4cf", button: "#d9bd69", sidebar: "#fff7df"
   },
   mint: {
-    background:"#f2fbf5", surface:"#ffffff", text:"#45594d",
-    muted:"#8b9f91", border:"#e0eee4", accent:"#94c6a1",
-    soft:"#e3f5e9", button:"#8dc5a2", sidebar:"#eaf6ed"
+    background: "#f2fbf5", surface: "#ffffff", text: "#45594d",
+    muted: "#8b9f91", border: "#e0eee4", accent: "#94c6a1",
+    soft: "#e3f5e9", button: "#8dc5a2", sidebar: "#eaf6ed"
   },
   peach: {
-    background:"#fff6f1", surface:"#ffffff", text:"#624b42",
-    muted:"#a18c82", border:"#f3e5dc", accent:"#e7a58a",
-    soft:"#fce8df", button:"#e7a58a", sidebar:"#fff0e7"
+    background: "#fff6f1", surface: "#ffffff", text: "#624b42",
+    muted: "#a18c82", border: "#f3e5dc", accent: "#e7a58a",
+    soft: "#fce8df", button: "#e7a58a", sidebar: "#fff0e7"
   }
 };
 
@@ -201,15 +222,15 @@ function applyPalette(name) {
   currentTheme = palettes[name] ? name : "pink";
 
   Object.entries({
-    "--background":palette.background,
-    "--surface":palette.surface,
-    "--text":palette.text,
-    "--muted":palette.muted,
-    "--border":palette.border,
-    "--accent":palette.accent,
-    "--accent-soft":palette.soft,
-    "--button-bg":palette.button,
-    "--sidebar-bg":palette.sidebar
+    "--background": palette.background,
+    "--surface": palette.surface,
+    "--text": palette.text,
+    "--muted": palette.muted,
+    "--border": palette.border,
+    "--accent": palette.accent,
+    "--accent-soft": palette.soft,
+    "--button-bg": palette.button,
+    "--sidebar-bg": palette.sidebar
   }).forEach(([key, value]) => {
     document.documentElement.style.setProperty(key, value);
   });
@@ -227,7 +248,10 @@ document.querySelectorAll(".theme-option").forEach(button => {
 
 function applyDarkMode() {
   document.body.classList.toggle("dark-mode", darkMode);
-  if ($("settings-theme-toggle")) $("settings-theme-toggle").checked = darkMode;
+
+  if ($("settings-theme-toggle")) {
+    $("settings-theme-toggle").checked = darkMode;
+  }
 }
 
 $("settings-theme-toggle")?.addEventListener("change", event => {
@@ -259,6 +283,7 @@ function addOrUpdateTask(event) {
 
   if (editingTaskId !== null) {
     const task = tasks.find(item => item.id === editingTaskId);
+
     if (task) {
       task.title = title;
       task.subject = $("task-subject").value;
@@ -292,9 +317,11 @@ function editTask(id) {
   $("task-subject").value = task.subject || "";
   $("task-priority").value = String(task.priority || "medium").toLowerCase();
   $("task-date").value = task.date || "";
+
   $("task-form-heading").textContent = "Edit assignment";
   $("task-submit").textContent = "Save changes";
   $("task-cancel").hidden = false;
+
   $("new-task").focus();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -304,13 +331,16 @@ function deleteTask(id) {
   if (!task || !confirm(`Delete "${task.title}"?`)) return;
 
   tasks = tasks.filter(item => item.id !== id);
+
   if (editingTaskId === id) resetTaskForm();
+
   refreshAll();
 }
 
 function toggleTask(id, completed) {
   const task = tasks.find(item => item.id === id);
   if (!task) return;
+
   task.completed = completed;
   updateAchievements();
   refreshAll();
@@ -318,8 +348,11 @@ function toggleTask(id, completed) {
 
 function formatTaskDate(value) {
   if (!value) return "No due date";
+
   return new Date(value + "T00:00:00").toLocaleDateString([], {
-    month: "short", day: "numeric", year: "numeric"
+    month: "short",
+    day: "numeric",
+    year: "numeric"
   });
 }
 
@@ -341,6 +374,7 @@ function renderTaskItem(task, actions = true) {
 
   const details = document.createElement("small");
   details.textContent = `${task.subject || "Other"} · Due: ${formatTaskDate(task.date)}`;
+
   info.append(title, details);
 
   const priority = document.createElement("span");
@@ -375,6 +409,7 @@ function renderTaskItem(task, actions = true) {
 function renderTasks() {
   const container = $("all-tasks");
   const dashboard = $("dashboard-tasks");
+
   if (!container || !dashboard) return;
 
   const sort = $("task-sort").value;
@@ -383,8 +418,12 @@ function renderTasks() {
   if (sort === "date") {
     list.sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999"));
   } else if (sort === "priority") {
-    const order = { high:1, medium:2, low:3 };
-    list.sort((a, b) => (order[String(a.priority).toLowerCase()] || 2) - (order[String(b.priority).toLowerCase()] || 2));
+    const order = { high: 1, medium: 2, low: 3 };
+
+    list.sort((a, b) =>
+      (order[String(a.priority).toLowerCase()] || 2) -
+      (order[String(b.priority).toLowerCase()] || 2)
+    );
   } else if (sort === "created") {
     list.sort((a, b) => b.id - a.id);
   }
@@ -431,6 +470,7 @@ function updateProgress() {
   $("completed-count").textContent = completed;
   $("progress-percent").textContent = percent + "%";
   $("progress-fill").style.width = percent + "%";
+
   $("progress-message").textContent =
     total === 0 ? "Add a task to start tracking your progress!" :
     percent === 100 ? "Amazing work! All tasks completed! ♡" :
@@ -442,7 +482,8 @@ function updateProgress() {
 ========================================== */
 
 function getCheckedClassDays() {
-  return [...document.querySelectorAll('input[name="class-day"]:checked')].map(input => input.value);
+  return [...document.querySelectorAll('input[name="class-day"]:checked')]
+    .map(input => input.value);
 }
 
 function setCheckedClassDays(days) {
@@ -468,6 +509,7 @@ function addOrUpdateClass(event) {
   const name = $("class-name").value.trim();
 
   if (!name) return;
+
   if (!start || !end || end <= start) {
     alert("Please choose an end time that is after the start time.");
     return;
@@ -477,6 +519,7 @@ function addOrUpdateClass(event) {
 
   if (editingClassId !== null) {
     const item = classes.find(entry => entry.id === editingClassId);
+
     if (item) {
       Object.assign(item, {
         name,
@@ -487,6 +530,7 @@ function addOrUpdateClass(event) {
         end,
         color: $("class-color").value
       });
+
       if (!item.weeklyDays) item.weeklyDays = {};
       item.weeklyDays[selectedWeekKey] = selectedDays;
     }
@@ -516,6 +560,7 @@ function editClass(id) {
   if (!item) return;
 
   editingClassId = id;
+
   $("class-name").value = item.name || "";
   $("class-teacher").value = item.teacher || "";
   $("class-room").value = item.room || "";
@@ -523,46 +568,61 @@ function editClass(id) {
   $("class-start").value = item.start || "";
   $("class-end").value = item.end || "";
   $("class-color").value = item.color || "#e8b7cb";
+
   setCheckedClassDays(getDaysForWeek(item, selectedWeekKey));
 
   $("class-form-heading").textContent = "Edit class";
   $("class-submit").textContent = "Save changes";
   $("class-cancel").hidden = false;
+
   $("class-name").focus();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function deleteClass(id) {
   const item = classes.find(entry => entry.id === id);
+
   if (!item || !confirm(`Delete ${item.name} from your timetable completely?`)) return;
 
   classes = classes.filter(entry => entry.id !== id);
+
   if (editingClassId === id) resetClassForm();
+
   refreshAll();
 }
 
 function formatClassTime(value) {
   if (!value) return "";
+
   const [hours, minutes] = value.split(":");
   const date = new Date();
+
   date.setHours(Number(hours), Number(minutes), 0, 0);
-  return date.toLocaleTimeString([], { hour:"numeric", minute:"2-digit" });
+
+  return date.toLocaleTimeString([], {
+    hour: "numeric",
+    minute: "2-digit"
+  });
 }
 
 function formatWeekRange(key) {
   const start = new Date(key + "T00:00:00");
   const end = new Date(start);
+
   end.setDate(end.getDate() + 6);
-  return `${start.toLocaleDateString([], {month:"short",day:"numeric"})} – ${end.toLocaleDateString([], {month:"short",day:"numeric",year:"numeric"})}`;
+
+  return `${start.toLocaleDateString([], { month: "short", day: "numeric" })} – ${end.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" })}`;
 }
 
 function updateScheduleWeekLabel() {
-  $("schedule-week-label").textContent = `Showing schedule for ${formatWeekRange(selectedWeekKey)}`;
+  $("schedule-week-label").textContent =
+    `Showing schedule for ${formatWeekRange(selectedWeekKey)}`;
 }
 
 function changeSelectedWeek(date) {
   selectedWeekKey = getWeekKey(date);
   $("schedule-week").value = selectedWeekKey;
+
   resetClassForm();
   renderTimetable();
   renderDashboard();
@@ -610,6 +670,7 @@ function createClassCard(item) {
 
   actions.append(edit, remove);
   card.append(info, time, actions);
+
   return card;
 }
 
@@ -633,13 +694,16 @@ function renderTimetable() {
     const heading = document.createElement("h4");
     heading.className = "class-day-title";
     heading.textContent = day;
+
     group.append(heading);
 
     dayClasses.forEach(item => group.append(createClassCard(item)));
     container.append(group);
   });
 
-  const unscheduled = classes.filter(item => !getDaysForWeek(item, selectedWeekKey).length);
+  const unscheduled = classes.filter(item =>
+    !getDaysForWeek(item, selectedWeekKey).length
+  );
 
   if (unscheduled.length) {
     const group = document.createElement("div");
@@ -669,7 +733,9 @@ function renderTimetable() {
 $("schedule-week").value = selectedWeekKey;
 
 $("schedule-week").addEventListener("change", event => {
-  if (event.target.value) changeSelectedWeek(new Date(event.target.value + "T00:00:00"));
+  if (event.target.value) {
+    changeSelectedWeek(new Date(event.target.value + "T00:00:00"));
+  }
 });
 
 $("schedule-previous-week").addEventListener("click", () => {
@@ -684,10 +750,15 @@ $("schedule-next-week").addEventListener("click", () => {
   changeSelectedWeek(date);
 });
 
-$("schedule-current-week").addEventListener("click", () => changeSelectedWeek(new Date()));
+$("schedule-current-week").addEventListener("click", () => {
+  changeSelectedWeek(new Date());
+});
 
 function renderDashboard() {
-  const todayName = new Date().toLocaleDateString("en-US", { weekday:"long" });
+  const todayName = new Date().toLocaleDateString("en-US", {
+    weekday: "long"
+  });
+
   const week = getWeekKey(new Date());
 
   const todayClasses = classes
@@ -695,6 +766,7 @@ function renderDashboard() {
     .sort((a, b) => (a.start || "").localeCompare(b.start || ""));
 
   $("today-class-count").textContent = todayClasses.length;
+
   const container = $("dashboard-schedule");
   container.replaceChildren();
 
@@ -713,7 +785,8 @@ function renderDashboard() {
       name.textContent = item.name;
 
       const time = document.createElement("span");
-      time.textContent = `${formatClassTime(item.start)}${item.room ? " · Room " + item.room : ""}`;
+      time.textContent =
+        `${formatClassTime(item.start)}${item.room ? " · Room " + item.room : ""}`;
 
       row.append(name, time);
       container.append(row);
@@ -738,34 +811,44 @@ function createCalendarEvent(task) {
   const event = document.createElement("div");
   event.className = "calendar-event";
   event.textContent = task.title;
+
   if (task.completed) {
     event.style.opacity = ".55";
     event.style.textDecoration = "line-through";
   }
+
   return event;
 }
 
 function createCalendarDay(date, extra = "") {
   const cell = document.createElement("div");
   cell.className = `calendar-day ${extra}`;
-  if (dateKey(date) === dateKey(new Date())) cell.classList.add("today");
+
+  if (dateKey(date) === dateKey(new Date())) {
+    cell.classList.add("today");
+  }
 
   const number = document.createElement("div");
   number.className = "calendar-day-number";
   number.textContent = date.getDate();
+
   cell.append(number);
 
-  getTasksForDate(date).forEach(task => cell.append(createCalendarEvent(task)));
+  getTasksForDate(date).forEach(task => {
+    cell.append(createCalendarEvent(task));
+  });
+
   return cell;
 }
 
 function renderMonthView() {
-  $("calendar-view-title").textContent = calendarDate.toLocaleDateString([], { month:"long", year:"numeric" });
+  $("calendar-view-title").textContent =
+    calendarDate.toLocaleDateString([], { month: "long", year: "numeric" });
 
   const grid = document.createElement("div");
   grid.className = "calendar-grid month-grid";
 
-  ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].forEach(day => {
+  ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].forEach(day => {
     const heading = document.createElement("div");
     heading.className = "calendar-weekday";
     heading.textContent = day;
@@ -774,12 +857,20 @@ function renderMonthView() {
 
   const first = new Date(calendarDate.getFullYear(), calendarDate.getMonth(), 1);
   const offset = (first.getDay() + 6) % 7;
-  const start = new Date(calendarDate.getFullYear(), calendarDate.getMonth(), 1 - offset);
+  const start = new Date(
+    calendarDate.getFullYear(),
+    calendarDate.getMonth(),
+    1 - offset
+  );
 
   for (let i = 0; i < 42; i++) {
     const date = new Date(start);
     date.setDate(start.getDate() + i);
-    grid.append(createCalendarDay(date, date.getMonth() !== calendarDate.getMonth() ? "outside-month" : ""));
+
+    grid.append(createCalendarDay(
+      date,
+      date.getMonth() !== calendarDate.getMonth() ? "outside-month" : ""
+    ));
   }
 
   document.querySelector(".calendar-placeholder").replaceChildren(grid);
@@ -791,8 +882,8 @@ function renderWeekView() {
   end.setDate(end.getDate() + 6);
 
   $("calendar-view-title").textContent =
-    start.toLocaleDateString([], {month:"short",day:"numeric"}) + " – " +
-    end.toLocaleDateString([], {month:"short",day:"numeric",year:"numeric"});
+    start.toLocaleDateString([], { month: "short", day: "numeric" }) + " – " +
+    end.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" });
 
   const grid = document.createElement("div");
   grid.className = "calendar-grid week-grid";
@@ -804,11 +895,17 @@ function renderWeekView() {
     const column = document.createElement("div");
     column.className = "calendar-week-column";
 
-    if (dateKey(date) === dateKey(new Date())) column.classList.add("today");
+    if (dateKey(date) === dateKey(new Date())) {
+      column.classList.add("today");
+    }
 
     const heading = document.createElement("div");
     heading.className = "calendar-week-heading";
-    heading.textContent = date.toLocaleDateString([], {weekday:"short",day:"numeric"});
+    heading.textContent = date.toLocaleDateString([], {
+      weekday: "short",
+      day: "numeric"
+    });
+
     column.append(heading);
 
     const events = getTasksForDate(date);
@@ -821,6 +918,7 @@ function renderWeekView() {
     } else {
       events.forEach(task => column.append(createCalendarEvent(task)));
     }
+
     grid.append(column);
   }
 
@@ -828,12 +926,17 @@ function renderWeekView() {
 }
 
 function renderDayView() {
-  $("calendar-view-title").textContent = calendarDate.toLocaleDateString([], {
-    weekday:"long",month:"long",day:"numeric",year:"numeric"
-  });
+  $("calendar-view-title").textContent =
+    calendarDate.toLocaleDateString([], {
+      weekday: "long",
+      month: "long",
+      day: "numeric",
+      year: "numeric"
+    });
 
   const container = document.createElement("div");
   container.className = "calendar-day-view";
+
   const events = getTasksForDate(calendarDate);
 
   if (!events.length) {
@@ -871,19 +974,33 @@ function renderCalendar() {
 
 $("calendar-previous").addEventListener("click", () => {
   if (calendarView === "month") {
-    calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth() - 1, 1);
+    calendarDate = new Date(
+      calendarDate.getFullYear(),
+      calendarDate.getMonth() - 1,
+      1
+    );
   } else {
-    calendarDate.setDate(calendarDate.getDate() + (calendarView === "week" ? -7 : -1));
+    calendarDate.setDate(
+      calendarDate.getDate() + (calendarView === "week" ? -7 : -1)
+    );
   }
+
   renderCalendar();
 });
 
 $("calendar-next").addEventListener("click", () => {
   if (calendarView === "month") {
-    calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth() + 1, 1);
+    calendarDate = new Date(
+      calendarDate.getFullYear(),
+      calendarDate.getMonth() + 1,
+      1
+    );
   } else {
-    calendarDate.setDate(calendarDate.getDate() + (calendarView === "week" ? 7 : 1));
+    calendarDate.setDate(
+      calendarDate.getDate() + (calendarView === "week" ? 7 : 1)
+    );
   }
+
   renderCalendar();
 });
 
@@ -895,27 +1012,69 @@ $("calendar-today").addEventListener("click", () => {
 document.querySelectorAll(".view-btn").forEach(button => {
   button.addEventListener("click", () => {
     calendarView = button.dataset.view;
-    document.querySelectorAll(".view-btn").forEach(item => item.classList.toggle("active", item === button));
+
+    document.querySelectorAll(".view-btn").forEach(item => {
+      item.classList.toggle("active", item === button);
+    });
+
     renderCalendar();
   });
 });
 
 /* ==========================================
    FOCUS TIMER
+   CUSTOM TIMER FIX
 ========================================== */
 
-const timerModes = { pomodoro:1500, short:300, long:900 };
+const timerModes = {
+  pomodoro: 1500,
+  short: 300,
+  long: 900
+};
 
 function formatTime(seconds) {
-  return `${String(Math.floor(seconds / 60)).padStart(2,"0")}:${String(seconds % 60).padStart(2,"0")}`;
+  seconds = Math.max(0, Number(seconds) || 0);
+
+  const minutes = Math.floor(seconds / 60);
+  const remaining = seconds % 60;
+
+  return `${String(minutes).padStart(2, "0")}:${String(remaining).padStart(2, "0")}`;
+}
+
+/* This controls whether the custom input is visible. */
+function showCustomTimerArea(show) {
+  const area = $("custom-timer-area");
+  if (!area) return;
+
+  area.hidden = !show;
+
+  if (show) {
+    area.style.setProperty("display", "block", "important");
+  } else {
+    area.style.removeProperty("display");
+  }
 }
 
 function updateTimerDisplay() {
-  $("timer-display").textContent = formatTime(remainingSeconds);
-  $("timer-start").textContent = timerRunning ? "Pause" : "Start focus";
-  $("session-count").textContent = completedSessions;
-  $("study-minutes").textContent = completedStudyMinutes;
-  if (timerRunning) $("timer-status").textContent = "You're doing great. Stay focused! ♡";
+  if ($("timer-display")) {
+    $("timer-display").textContent = formatTime(remainingSeconds);
+  }
+
+  if ($("timer-start")) {
+    $("timer-start").textContent = timerRunning ? "Pause" : "Start focus";
+  }
+
+  if ($("session-count")) {
+    $("session-count").textContent = completedSessions;
+  }
+
+  if ($("study-minutes")) {
+    $("study-minutes").textContent = completedStudyMinutes;
+  }
+
+  if (timerRunning && $("timer-status")) {
+    $("timer-status").textContent = "You're doing great. Stay focused! ♡";
+  }
 }
 
 function stopTimerInterval() {
@@ -938,17 +1097,30 @@ function finishTimer() {
   timerRunning = false;
   timerEndAt = null;
   remainingSeconds = 0;
+
   updateTimerDisplay();
-  $("timer-status").textContent = "Session complete! Great job! ♡";
+
+  if ($("timer-status")) {
+    $("timer-status").textContent = "Session complete! Great job! ♡";
+  }
+
   updateAchievements();
   saveData();
 }
 
 function tickTimer() {
   if (!timerRunning || !timerEndAt) return;
-  remainingSeconds = Math.max(0, Math.ceil((timerEndAt - Date.now()) / 1000));
-  if (remainingSeconds <= 0) finishTimer();
-  else updateTimerDisplay();
+
+  remainingSeconds = Math.max(
+    0,
+    Math.ceil((timerEndAt - Date.now()) / 1000)
+  );
+
+  if (remainingSeconds <= 0) {
+    finishTimer();
+  } else {
+    updateTimerDisplay();
+  }
 }
 
 function startTimerInterval() {
@@ -958,26 +1130,39 @@ function startTimerInterval() {
 
 function toggleTimer() {
   if (timerRunning) {
-    remainingSeconds = Math.max(0, Math.ceil((timerEndAt - Date.now()) / 1000));
+    remainingSeconds = Math.max(
+      0,
+      Math.ceil((timerEndAt - Date.now()) / 1000)
+    );
+
     timerRunning = false;
     timerEndAt = null;
     stopTimerInterval();
   } else {
-    if (remainingSeconds <= 0) remainingSeconds = timerDuration;
+    if (remainingSeconds <= 0) {
+      remainingSeconds = timerDuration;
+    }
+
     timerRunning = true;
     timerEndAt = Date.now() + remainingSeconds * 1000;
     startTimerInterval();
   }
+
   updateTimerDisplay();
   saveData();
 }
 
 function resetTimer() {
   stopTimerInterval();
+
   timerRunning = false;
   timerEndAt = null;
   remainingSeconds = timerDuration;
-  $("timer-status").textContent = "Ready when you are ♡";
+
+  if ($("timer-status")) {
+    $("timer-status").textContent = "Ready when you are ♡";
+  }
+
   updateTimerDisplay();
   saveData();
 }
@@ -986,6 +1171,7 @@ function chooseTimerMode(mode) {
   if (!timerModes[mode]) return;
 
   stopTimerInterval();
+
   timerMode = mode;
   timerDuration = timerModes[mode];
   remainingSeconds = timerDuration;
@@ -996,39 +1182,61 @@ function chooseTimerMode(mode) {
     button.classList.toggle("active", button.dataset.mode === mode);
   });
 
-  $("custom-timer-area").hidden = true;
+  showCustomTimerArea(false);
+
   $("timer-status").textContent = "Ready when you are ♡";
+
   updateTimerDisplay();
   saveData();
 }
 
+/* Timer mode buttons */
 document.querySelectorAll(".timer-mode").forEach(button => {
   button.addEventListener("click", () => {
     const mode = button.dataset.mode;
 
     if (mode === "custom") {
       stopTimerInterval();
+
+      timerMode = "custom";
       timerRunning = false;
       timerEndAt = null;
-      $("custom-timer-area").hidden = false;
-      document.querySelectorAll(".timer-mode").forEach(item => item.classList.toggle("active", item === button));
+
+      document.querySelectorAll(".timer-mode").forEach(item => {
+        item.classList.toggle("active", item.dataset.mode === "custom");
+      });
+
+      showCustomTimerArea(true);
+
+      $("timer-status").textContent = "Choose your focus time ♡";
+
       updateTimerDisplay();
       saveData();
+
+      $("custom-minutes").focus();
     } else {
       chooseTimerMode(mode);
     }
   });
 });
 
+/* Set custom timer */
 $("set-custom-timer").addEventListener("click", () => {
-  const minutes = Number($("custom-minutes").value);
+  const input = $("custom-minutes");
+  const minutes = Number(input.value);
 
-  if (!Number.isFinite(minutes) || minutes < 1 || minutes > 180) {
-    alert("Please choose a timer between 1 and 180 minutes.");
+  if (
+    !Number.isInteger(minutes) ||
+    minutes < 1 ||
+    minutes > 180
+  ) {
+    alert("Please enter a whole number between 1 and 180 minutes.");
+    input.focus();
     return;
   }
 
   stopTimerInterval();
+
   timerMode = "custom";
   timerDuration = minutes * 60;
   remainingSeconds = timerDuration;
@@ -1039,7 +1247,10 @@ $("set-custom-timer").addEventListener("click", () => {
     button.classList.toggle("active", button.dataset.mode === "custom");
   });
 
+  showCustomTimerArea(true);
+
   $("timer-status").textContent = "Ready when you are ♡";
+
   updateTimerDisplay();
   saveData();
 });
@@ -1110,7 +1321,11 @@ function getDailyQuote() {
     savedQuote = JSON.parse(localStorage.getItem(QUOTE_STORAGE_KEY));
   } catch {}
 
-  if (savedQuote?.date === today && Number.isInteger(savedQuote.index) && studyQuotes[savedQuote.index]) {
+  if (
+    savedQuote?.date === today &&
+    Number.isInteger(savedQuote.index) &&
+    studyQuotes[savedQuote.index]
+  ) {
     return studyQuotes[savedQuote.index];
   }
 
@@ -1122,7 +1337,11 @@ function getDailyQuote() {
     }
   }
 
-  localStorage.setItem(QUOTE_STORAGE_KEY, JSON.stringify({ date:today, index }));
+  localStorage.setItem(
+    QUOTE_STORAGE_KEY,
+    JSON.stringify({ date: today, index })
+  );
+
   return studyQuotes[index];
 }
 
@@ -1133,16 +1352,17 @@ const todaysQuote = getDailyQuote();
 ========================================== */
 
 const gardenDefaults = {
-  flowers:{},
-  flowerBadgesVisible:true,
-  stickers:[],
-  achievements:[]
+  flowers: {},
+  flowerBadgesVisible: true,
+  stickers: [],
+  achievements: []
 };
 
 let gardenData = { ...gardenDefaults };
 
 try {
   const oldGarden = JSON.parse(localStorage.getItem(GARDEN_STORAGE_KEY));
+
   if (oldGarden && typeof oldGarden === "object") {
     gardenData = {
       ...gardenDefaults,
@@ -1163,18 +1383,18 @@ function saveGardenData() {
 }
 
 const flowerRewards = [
-  {id:"clover",name:"Clover Bloom",emoji:"🍀",minutes:1,rarity:"Common",description:"A tiny beginning."},
-  {id:"tulip",name:"Tulip",emoji:"🌷",minutes:5,rarity:"Common",description:"A little more progress."},
-  {id:"chrysanthemum",name:"Chrysanthemum",emoji:"🌼",minutes:10,rarity:"Common",description:"A bright little bloom."},
-  {id:"daisy",name:"Daisy",emoji:"🌼",minutes:15,rarity:"Common",description:"A fresh start."},
-  {id:"anemone",name:"Anemone",emoji:"🌸",minutes:20,rarity:"Uncommon",description:"A lovely milestone."},
-  {id:"forgetmenot",name:"Forget-me-not",emoji:"💠",minutes:30,rarity:"Uncommon",description:"A little reminder of your progress."},
-  {id:"ranunculus",name:"Ranunculus",emoji:"🌺",minutes:45,rarity:"Uncommon",description:"Layers of lovely progress."},
-  {id:"bluepoppy",name:"Blue Poppy",emoji:"🪻",minutes:60,rarity:"Rare",description:"A special hour of focus."},
-  {id:"foxglove",name:"Foxglove",emoji:"💮",minutes:90,rarity:"Rare",description:"A beautiful milestone."},
-  {id:"moonflower",name:"Moonflower",emoji:"🌙",minutes:120,rarity:"Very rare",description:"A remarkable garden discovery."},
-  {id:"starjasmine",name:"Star Jasmine",emoji:"✨",minutes:150,rarity:"Very rare",description:"A sparkling achievement."},
-  {id:"lily",name:"Lily of the Valley",emoji:"🤍",minutes:180,rarity:"Legendary",description:"Your rarest flower."}
+  { id: "clover", name: "Clover Bloom", emoji: "🍀", minutes: 1, rarity: "Common", description: "A tiny beginning." },
+  { id: "tulip", name: "Tulip", emoji: "🌷", minutes: 5, rarity: "Common", description: "A little more progress." },
+  { id: "chrysanthemum", name: "Chrysanthemum", emoji: "🌼", minutes: 10, rarity: "Common", description: "A bright little bloom." },
+  { id: "daisy", name: "Daisy", emoji: "🌼", minutes: 15, rarity: "Common", description: "A fresh start." },
+  { id: "anemone", name: "Anemone", emoji: "🌸", minutes: 20, rarity: "Uncommon", description: "A lovely milestone." },
+  { id: "forgetmenot", name: "Forget-me-not", emoji: "💠", minutes: 30, rarity: "Uncommon", description: "A little reminder of your progress." },
+  { id: "ranunculus", name: "Ranunculus", emoji: "🌺", minutes: 45, rarity: "Uncommon", description: "Layers of lovely progress." },
+  { id: "bluepoppy", name: "Blue Poppy", emoji: "🪻", minutes: 60, rarity: "Rare", description: "A special hour of focus." },
+  { id: "foxglove", name: "Foxglove", emoji: "💮", minutes: 90, rarity: "Rare", description: "A beautiful milestone." },
+  { id: "moonflower", name: "Moonflower", emoji: "🌙", minutes: 120, rarity: "Very rare", description: "A remarkable garden discovery." },
+  { id: "starjasmine", name: "Star Jasmine", emoji: "✨", minutes: 150, rarity: "Very rare", description: "A sparkling achievement." },
+  { id: "lily", name: "Lily of the Valley", emoji: "🤍", minutes: 180, rarity: "Legendary", description: "Your rarest flower." }
 ];
 
 function getFlowerForSession(minutes) {
@@ -1186,29 +1406,35 @@ function awardGardenFlower(minutes) {
   if (!flower) return;
 
   gardenData.flowers[flower.id] = (gardenData.flowers[flower.id] || 0) + 1;
+
   saveGardenData();
   renderGarden();
-  $("timer-status").textContent = `${flower.emoji} You grew a ${flower.name}! Lovely work. ♡`;
+
+  $("timer-status").textContent =
+    `${flower.emoji} You grew a ${flower.name}! Lovely work. ♡`;
 }
 
 function getTotalFlowers() {
-  return Object.values(gardenData.flowers).reduce((sum, count) => sum + Number(count || 0), 0);
+  return Object.values(gardenData.flowers)
+    .reduce((sum, count) => sum + Number(count || 0), 0);
 }
 
 function getSpeciesCount() {
-  return flowerRewards.filter(flower => (gardenData.flowers[flower.id] || 0) > 0).length;
+  return flowerRewards.filter(flower =>
+    (gardenData.flowers[flower.id] || 0) > 0
+  ).length;
 }
 
 const gardenAchievements = [
-  {id:"first_flower",name:"First Bloom",emoji:"🌷",description:"Collect your first flower.",check:()=>getTotalFlowers()>=1},
-  {id:"five_flowers",name:"Little Bouquet",emoji:"💐",description:"Collect five flowers.",check:()=>getTotalFlowers()>=5},
-  {id:"ten_flowers",name:"Growing Garden",emoji:"🌻",description:"Collect ten flowers.",check:()=>getTotalFlowers()>=10},
-  {id:"five_species",name:"Flower Explorer",emoji:"🪻",description:"Discover five flower varieties.",check:()=>getSpeciesCount()>=5},
-  {id:"ten_sessions",name:"Finding Your Focus",emoji:"📚",description:"Complete ten focus sessions.",check:()=>completedSessions>=10},
-  {id:"twenty_sessions",name:"Steady Progress",emoji:"🌱",description:"Complete twenty focus sessions.",check:()=>completedSessions>=20},
-  {id:"ten_tasks",name:"Getting Things Done",emoji:"📝",description:"Complete ten assignments.",check:()=>tasks.filter(task=>task.completed).length>=10},
-  {id:"twentyfive_tasks",name:"Task Tamer",emoji:"⭐",description:"Complete twenty-five assignments.",check:()=>tasks.filter(task=>task.completed).length>=25},
-  {id:"lily_collector",name:"A Rare Discovery",emoji:"🤍",description:"Unlock Lily of the Valley.",check:()=>(gardenData.flowers.lily||0)>0}
+  { id: "first_flower", name: "First Bloom", emoji: "🌷", description: "Collect your first flower.", check: () => getTotalFlowers() >= 1 },
+  { id: "five_flowers", name: "Little Bouquet", emoji: "💐", description: "Collect five flowers.", check: () => getTotalFlowers() >= 5 },
+  { id: "ten_flowers", name: "Growing Garden", emoji: "🌻", description: "Collect ten flowers.", check: () => getTotalFlowers() >= 10 },
+  { id: "five_species", name: "Flower Explorer", emoji: "🪻", description: "Discover five flower varieties.", check: () => getSpeciesCount() >= 5 },
+  { id: "ten_sessions", name: "Finding Your Focus", emoji: "📚", description: "Complete ten focus sessions.", check: () => completedSessions >= 10 },
+  { id: "twenty_sessions", name: "Steady Progress", emoji: "🌱", description: "Complete twenty focus sessions.", check: () => completedSessions >= 20 },
+  { id: "ten_tasks", name: "Getting Things Done", emoji: "📝", description: "Complete ten assignments.", check: () => tasks.filter(task => task.completed).length >= 10 },
+  { id: "twentyfive_tasks", name: "Task Tamer", emoji: "⭐", description: "Complete twenty-five assignments.", check: () => tasks.filter(task => task.completed).length >= 25 },
+  { id: "lily_collector", name: "A Rare Discovery", emoji: "🤍", description: "Unlock Lily of the Valley.", check: () => (gardenData.flowers.lily || 0) > 0 }
 ];
 
 function updateAchievements() {
@@ -1217,16 +1443,19 @@ function updateAchievements() {
       gardenData.achievements.push(item.id);
     }
   });
+
   saveGardenData();
 }
 
 function renderAchievements() {
   const container = $("achievement-list");
   if (!container) return;
+
   container.replaceChildren();
 
   gardenAchievements.forEach(item => {
     const unlocked = gardenData.achievements.includes(item.id);
+
     const card = document.createElement("div");
     card.className = `achievement-card ${unlocked ? "" : "locked"}`;
 
@@ -1235,6 +1464,7 @@ function renderAchievements() {
     icon.textContent = item.emoji;
 
     const details = document.createElement("div");
+
     const name = document.createElement("strong");
     name.textContent = item.name;
 
@@ -1247,35 +1477,59 @@ function renderAchievements() {
   });
 }
 
-const gardenStickers = ["🌷","🌸","🌼","🌻","🪻","🦋","🐝","🐞","🍄","🌿","☁️","🌈","⭐","💗","✨","🍓","🌙","🧚","🪺","💐"];
+const gardenStickers = [
+  "🌷", "🌸", "🌼", "🌻", "🪻", "🦋", "🐝", "🐞", "🍄", "🌿",
+  "☁️", "🌈", "⭐", "💗", "✨", "🍓", "🌙", "🧚", "🪺", "💐"
+];
 
 function createGardenExtras() {
   if ($("garden-extras")) return;
 
   const page = $("page-garden");
   const extras = document.createElement("div");
+
   extras.id = "garden-extras";
   extras.className = "garden-extra-grid";
 
   extras.innerHTML = `
     <div class="panel">
-      <div class="panel-heading"><div><h3>Your garden stickers</h3><p class="week-helper">Choose little decorations for your garden.</p></div><span>🦋</span></div>
+      <div class="panel-heading">
+        <div>
+          <h3>Your garden stickers</h3>
+          <p class="week-helper">Choose little decorations for your garden.</p>
+        </div>
+        <span>🦋</span>
+      </div>
       <div id="garden-sticker-board" class="garden-sticker-board"></div>
       <div id="garden-sticker-picker" class="sticker-picker"></div>
       <p class="garden-note">Select a sticker to add it. Select it again to remove it.</p>
     </div>
+
     <div class="panel">
-      <div class="panel-heading"><div><h3>Your achievements</h3><p class="week-helper">Little milestones worth celebrating.</p></div><span>🏅</span></div>
+      <div class="panel-heading">
+        <div>
+          <h3>Your achievements</h3>
+          <p class="week-helper">Little milestones worth celebrating.</p>
+        </div>
+        <span>🏅</span>
+      </div>
       <div id="achievement-list" class="achievement-list"></div>
     </div>
   `;
 
-  page.insertBefore(extras, $("page-garden").querySelector(".garden-quote-card"));
+  const quoteCard = page.querySelector(".garden-quote-card");
+
+  if (quoteCard) {
+    page.insertBefore(extras, quoteCard);
+  } else {
+    page.append(extras);
+  }
 }
 
 function renderStickers() {
   const board = $("garden-sticker-board");
   const picker = $("garden-sticker-picker");
+
   if (!board || !picker) return;
 
   board.replaceChildren();
@@ -1299,9 +1553,14 @@ function renderStickers() {
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = sticker;
+
     const selected = gardenData.stickers.includes(sticker);
+
     button.classList.toggle("selected", selected);
-    button.setAttribute("aria-label", selected ? `Remove ${sticker}` : `Add ${sticker}`);
+    button.setAttribute(
+      "aria-label",
+      selected ? `Remove ${sticker}` : `Add ${sticker}`
+    );
 
     button.addEventListener("click", () => {
       if (gardenData.stickers.includes(sticker)) {
@@ -1309,6 +1568,7 @@ function renderStickers() {
       } else {
         gardenData.stickers.push(sticker);
       }
+
       saveGardenData();
       renderStickers();
     });
@@ -1320,6 +1580,7 @@ function renderStickers() {
 function renderFlowerCollection() {
   const container = $("flower-collection");
   const guide = $("flower-field-guide");
+
   if (!container || !guide) return;
 
   container.replaceChildren();
@@ -1331,9 +1592,16 @@ function renderFlowerCollection() {
 
     const card = document.createElement("div");
     card.className = "flower-card";
+
     if (!unlocked) card.classList.add("locked");
-    if (flower.rarity === "Rare" || flower.rarity === "Very rare") card.classList.add("rare");
-    if (flower.rarity === "Legendary") card.classList.add("legendary");
+
+    if (flower.rarity === "Rare" || flower.rarity === "Very rare") {
+      card.classList.add("rare");
+    }
+
+    if (flower.rarity === "Legendary") {
+      card.classList.add("legendary");
+    }
 
     const emoji = document.createElement("span");
     emoji.className = "flower-emoji";
@@ -1343,11 +1611,15 @@ function renderFlowerCollection() {
     name.textContent = unlocked ? flower.name : "Undiscovered flower";
 
     const description = document.createElement("small");
-    description.textContent = unlocked ? flower.description : `Complete a ${flower.minutes}-minute focus session to discover it.`;
+    description.textContent = unlocked
+      ? flower.description
+      : `Complete a ${flower.minutes}-minute focus session to discover it.`;
 
     const countLabel = document.createElement("div");
     countLabel.className = "flower-count";
-    countLabel.textContent = unlocked ? `Collected: ${count}` : "Not discovered yet";
+    countLabel.textContent = unlocked
+      ? `Collected: ${count}`
+      : "Not discovered yet";
 
     const rarity = document.createElement("span");
     rarity.className = "rarity-label";
@@ -1379,11 +1651,12 @@ function renderFlowerCollection() {
 }
 
 function renderQuoteBadges() {
-  ["quote-flower-badges","garden-quote-badges"].forEach(id => {
+  ["quote-flower-badges", "garden-quote-badges"].forEach(id => {
     const container = $(id);
     if (!container) return;
 
     container.replaceChildren();
+
     if (!gardenData.flowerBadgesVisible) return;
 
     flowerRewards.forEach(flower => {
@@ -1393,6 +1666,7 @@ function renderQuoteBadges() {
       const badge = document.createElement("span");
       badge.className = "flower-badge";
       badge.textContent = `${flower.emoji} ${flower.name} ×${count}`;
+
       container.append(badge);
     });
   });
@@ -1401,29 +1675,39 @@ function renderQuoteBadges() {
 function renderDailyQuote() {
   const [quoteText, authorText] = todaysQuote;
 
-  ["daily-quote","garden-daily-quote"].forEach(id => {
+  ["daily-quote", "garden-daily-quote"].forEach(id => {
     if ($(id)) $(id).textContent = quoteText;
   });
 
-  ["daily-quote-author","garden-quote-author"].forEach(id => {
+  ["daily-quote-author", "garden-quote-author"].forEach(id => {
     if ($(id)) $(id).textContent = "— " + authorText;
   });
 
   renderQuoteBadges();
 }
 
-$("flower-badges-toggle").checked = gardenData.flowerBadgesVisible;
+if ($("flower-badges-toggle")) {
+  $("flower-badges-toggle").checked = gardenData.flowerBadgesVisible;
 
-$("flower-badges-toggle").addEventListener("change", event => {
-  gardenData.flowerBadgesVisible = event.target.checked;
-  saveGardenData();
-  renderQuoteBadges();
-});
+  $("flower-badges-toggle").addEventListener("change", event => {
+    gardenData.flowerBadgesVisible = event.target.checked;
+    saveGardenData();
+    renderQuoteBadges();
+  });
+}
 
 function renderGardenStats() {
-  $("garden-flower-count").textContent = getTotalFlowers();
-  $("garden-minute-count").textContent = completedStudyMinutes;
-  $("garden-species-count").textContent = getSpeciesCount();
+  if ($("garden-flower-count")) {
+    $("garden-flower-count").textContent = getTotalFlowers();
+  }
+
+  if ($("garden-minute-count")) {
+    $("garden-minute-count").textContent = completedStudyMinutes;
+  }
+
+  if ($("garden-species-count")) {
+    $("garden-species-count").textContent = getSpeciesCount();
+  }
 }
 
 function renderGarden() {
@@ -1451,8 +1735,13 @@ function refreshAll() {
   saveData();
 }
 
+/* Restore a timer that was running before refresh */
 if (saved.timerRunning && saved.timerEndAt) {
-  remainingSeconds = Math.max(0, Math.ceil((saved.timerEndAt - Date.now()) / 1000));
+  remainingSeconds = Math.max(
+    0,
+    Math.ceil((saved.timerEndAt - Date.now()) / 1000)
+  );
+
   if (remainingSeconds > 0) {
     timerRunning = true;
     startTimerInterval();
@@ -1462,18 +1751,30 @@ if (saved.timerRunning && saved.timerEndAt) {
   }
 }
 
+/* Validate restored timer mode */
 if (!timerModes[timerMode] && timerMode !== "custom") {
   timerMode = "pomodoro";
   timerDuration = timerModes.pomodoro;
   remainingSeconds = timerDuration;
 }
 
+/* Restore active timer button */
 document.querySelectorAll(".timer-mode").forEach(button => {
   button.classList.toggle("active", button.dataset.mode === timerMode);
 });
 
-$("custom-timer-area").hidden = timerMode !== "custom";
+/* Restore custom input visibility */
+showCustomTimerArea(timerMode === "custom");
 
+/* Restore the saved custom minutes in the input */
+if (timerMode === "custom" && $("custom-minutes")) {
+  $("custom-minutes").value = Math.max(
+    1,
+    Math.min(180, Math.round(timerDuration / 60))
+  );
+}
+
+/* Initial page rendering */
 renderDailyQuote();
 renderTasks();
 renderTimetable();
