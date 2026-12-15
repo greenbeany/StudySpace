@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudySpace</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="app-container">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">✿</div>
+      <div><h1>StudySpace</h1><p>your little study corner</p></div>
+    </div>
+    <nav class="sidebar-nav">
+      <p class="nav-heading">YOUR SPACE</p>
+      <button class="nav-item nav-btn active" data-page="dashboard">⌂ <span>Dashboard</span></button>
+      <button class="nav-item nav-btn" data-page="calendar">▦ <span>Calendar</span></button>
+      <button class="nav-item nav-btn" data-page="tasks">☷ <span>Tasks & Assignments</span></button>
+      <button class="nav-item nav-btn" data-page="timetable">▤ <span>Timetable</span></button>
+      <button class="nav-item nav-btn" data-page="focus">◷ <span>Focus Mode</span></button>
+      <button class="nav-item nav-btn" data-page="garden">❀ <span>Study Garden</span></button>
+      <p class="nav-heading settings-heading">PERSONALIZE</p>
+      <button class="nav-item nav-btn" data-page="settings">⚙ <span>Settings</span></button>
+    </nav>
+    <div class="sidebar-footer"><span>made with ♡</span><p>one step at a time</p></div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div><p class="topbar-date" id="live-date">Your day, your pace</p><h2 id="page-title">Dashboard</h2></div>
+      <div class="topbar-clock" id="live-clock">12:00 PM</div>
+    </header>
+
+    <section class="page active" id="page-dashboard">
+      <div class="welcome-card">
+        <div><p class="eyebrow">A FRESH LITTLE START</p><h2>Welcome to your StudySpace ♡</h2><p>Make today count, one little task at a time.</p></div>
+        <div class="welcome-decoration">✿</div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card stat-pink"><span class="stat-icon">♡</span><p>Tasks remaining</p><h3 id="remaining-count">0</h3></div>
+        <div class="stat-card stat-blue"><span class="stat-icon">✓</span><p>Tasks completed</p><h3 id="completed-count">0</h3></div>
+        <div class="stat-card stat-yellow"><span class="stat-icon">✎</span><p>Classes today</p><h3 id="today-class-count">0</h3></div>
+      </div>
+      <div class="dashboard-grid">
+        <div class="panel">
+          <div class="panel-heading"><div><p class="eyebrow">YOUR SCHEDULE</p><h3>Today's classes</h3></div><button class="text-button" data-go="timetable">View timetable →</button></div>
+          <div id="dashboard-schedule" class="dashboard-list"><p class="empty-message">Your classes will appear here ♡</p></div>
+        </div>
+        <div class="panel">
+          <div class="panel-heading"><div><p class="eyebrow">COMING UP</p><h3>Upcoming tasks</h3></div><button class="text-button" data-go="tasks">View all →</button></div>
+          <div id="dashboard-tasks" class="dashboard-list"><p class="empty-message">Nothing on your list just yet!</p></div>
+        </div>
+      </div>
+      <div class="panel progress-panel">
+        <div class="panel-heading"><div><p class="eyebrow">LITTLE BY LITTLE</p><h3>Your daily progress</h3></div><span id="progress-percent">0%</span></div>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+        <p id="progress-message">Every little step counts.</p>
+      </div>
+      <div class="quote-card">
+        <div class="quote-flower-decoration">✿</div><p class="eyebrow">A LITTLE REMINDER FOR TODAY</p>
+        <blockquote id="daily-quote">You are allowed to grow at your own pace.</blockquote>
+        <p class="quote-author" id="daily-quote-author">— A StudySpace reminder</p>
+        <div class="quote-badges" id="quote-flower-badges"></div>
+        <button class="text-button" data-go="garden">Visit your Study Garden →</button>
+      </div>
+    </section>
+
+    <section class="page" id="page-calendar">
+      <div class="section-intro"><p class="eyebrow">PLAN AHEAD</p><h2>Your calendar</h2><p>Keep track of the little things and the big things.</p></div>
+      <div class="panel calendar-panel">
+        <div class="calendar-toolbar">
+          <div class="calendar-navigation"><button class="icon-button" id="calendar-previous">←</button><button class="icon-button" id="calendar-next">→</button><button class="secondary-button" id="calendar-today">Today</button></div>
+          <h3 id="calendar-view-title">Calendar</h3>
+          <div class="view-switcher"><button class="view-btn active" data-view="month">Month</button><button class="view-btn" data-view="week">Week</button><button class="view-btn" data-view="day">Day</button></div>
+        </div>
+        <div class="calendar-placeholder"></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-tasks">
+      <div class="section-intro"><p class="eyebrow">ONE THING AT A TIME</p><h2>Tasks & Assignments</h2><p>Write it down, break it up, and take it step by step.</p></div>
+      <div class="panel editor-panel">
+        <div class="panel-heading"><div><p class="eyebrow">ADD TO YOUR LIST</p><h3 id="task-form-heading">New task</h3></div></div>
+        <form id="task-form">
+          <div class="form-grid">
+            <div class="form-field full-width"><label for="new-task">Task name</label><input id="new-task" type="text" placeholder="What do you need to do?" required></div>
+            <div class="form-field"><label for="task-subject">Subject</label><input id="task-subject" type="text" placeholder="e.g. Mathematics"></div>
+            <div class="form-field"><label for="task-priority">Priority</label><select id="task-priority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></div>
+            <div class="form-field"><label for="task-date">Due date</label><input id="task-date" type="date"></div>
+          </div>
+          <div class="form-actions"><button type="submit" class="primary-button" id="task-submit">Add task +</button><button type="button" class="secondary-button" id="task-cancel" hidden>Cancel</button></div>
+        </form>
+      </div>
+      <div class="panel">
+        <div class="panel-heading"><div><p class="eyebrow">YOUR TO-DO LIST</p><h3>All tasks</h3></div><select id="task-sort" class="sort-select"><option value="date">Due soonest</option><option value="priority">Priority</option><option value="created">Recently added</option></select></div>
+        <div id="all-tasks" class="task-list"><p class="empty-message">Your task list is waiting for you ♡</p></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-timetable">
+      <div class="section-intro"><p class="eyebrow">YOUR SCHOOL WEEK</p><h2>My timetable</h2><p>Organize your classes in one lovely little place.</p></div>
+      <div class="panel editor-panel">
+        <div class="panel-heading"><div><p class="eyebrow">MAKE IT YOURS</p><h3 id="class-form-heading">Add a class</h3></div></div>
+        <form id="class-form">
+          <div class="form-grid">
+            <div class="form-field"><label for="class-name">Class name</label><input id="class-name" type="text" placeholder="e.g. Biology" required></div>
+            <div class="form-field"><label for="class-teacher">Teacher</label><input id="class-teacher" type="text" placeholder="Teacher's name"></div>
+            <div class="form-field"><label for="class-room">Room</label><input id="class-room" type="text" placeholder="Room number"></div>
+            <div class="form-field"><label for="class-period">Period</label><input id="class-period" type="text" placeholder="e.g. Period 1"></div>
+            <div class="form-field"><label for="class-start">Start time</label><input id="class-start" type="time" required></div>
+            <div class="form-field"><label for="class-end">End time</label><input id="class-end" type="time" required></div>
+            <div class="form-field"><label for="class-color">Class color</label><input id="class-color" type="color" value="#e8b7cb"></div>
+          </div>
+          <div class="form-field"><label>Days of the week</label><div class="day-checkboxes">
+            <label><input type="checkbox" name="class-day" value="Monday"> Mon</label>
+            <label><input type="checkbox" name="class-day" value="Tuesday"> Tue</label>
+            <label><input type="checkbox" name="class-day" value="Wednesday"> Wed</label>
+            <label><input type="checkbox" name="class-day" value="Thursday"> Thu</label>
+            <label><input type="checkbox" name="class-day" value="Friday"> Fri</label>
+            <label><input type="checkbox" name="class-day" value="Saturday"> Sat</label>
+            <label><input type="checkbox" name="class-day" value="Sunday"> Sun</label>
+          </div></div>
+          <div class="form-actions"><button type="submit" class="primary-button" id="class-submit">Add class +</button><button type="button" class="secondary-button" id="class-cancel" hidden>Cancel</button></div>
+        </form>
+      </div>
+      <div class="panel">
+        <div class="panel-heading timetable-heading"><div><p class="eyebrow">YOUR WEEK AT A GLANCE</p><h3>Weekly schedule</h3></div>
+          <div class="week-controls"><button class="icon-button" id="schedule-previous-week">←</button><span id="schedule-week-label">This week</span><button class="icon-button" id="schedule-next-week">→</button><button class="secondary-button" id="schedule-current-week">Today</button></div>
+        </div>
+        <input type="hidden" id="schedule-week"><div id="timetable-list" class="timetable-list"><p class="empty-message">Add your classes to create your timetable ♡</p></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-focus">
+      <div class="section-intro"><p class="eyebrow">A LITTLE TIME FOR YOU</p><h2>Focus Mode</h2><p>Take a breath, settle in, and focus on one thing at a time.</p></div>
+      <div class="focus-layout">
+        <div class="panel timer-panel">
+          <div class="timer-modes"><button class="timer-mode active" data-mode="pomodoro">Pomodoro</button><button class="timer-mode" data-mode="short">Short break</button><button class="timer-mode" data-mode="long">Long break</button><button class="timer-mode" data-mode="custom">Custom</button></div>
+          <div id="custom-timer-area" hidden><label for="custom-minutes">Custom focus time (minutes)</label><div class="custom-timer-controls"><input id="custom-minutes" type="number" min="1" max="180" value="30"><button id="set-custom-timer" class="secondary-button" type="button">Set timer</button></div></div>
+          <div class="timer-circle"><div id="timer-display">25:00</div><p id="timer-status">Ready when you are ♡</p></div>
+          <div class="timer-actions"><button id="timer-start" class="primary-button">Start focus</button><button id="timer-reset" class="secondary-button">Reset</button></div>
+          <p class="focus-garden-note">Complete a focus session to grow a flower in your <button class="text-button" data-go="garden">Study Garden ✿</button></p>
+        </div>
+        <div class="focus-side"><div class="panel focus-stat-card"><span class="stat-icon">✿</span><p>Completed focus sessions</p><h3 id="session-count">0</h3></div><div class="panel focus-stat-card"><span class="stat-icon">◷</span><p>Total study minutes</p><h3 id="study-minutes">0</h3></div></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-garden">
+      <div class="garden-hero"><div><p class="eyebrow">A LITTLE SPACE TO BLOOM</p><h2>Your Study Garden ✿</h2><p>Every completed focus session helps your garden grow.</p></div><div class="garden-hero-flower">🌷</div></div>
+      <div class="garden-stats">
+        <div class="garden-stat"><span>🌸</span><p>Flowers collected</p><h3 id="garden-flower-count">0</h3></div>
+        <div class="garden-stat"><span>☀️</span><p>Focus minutes</p><h3 id="garden-minute-count">0</h3></div>
+        <div class="garden-stat"><span>🌼</span><p>Flower species</p><h3 id="garden-species-count">0</h3></div>
+      </div>
+      <div class="panel garden-panel"><div class="panel-heading"><div><p class="eyebrow">YOUR COLLECTION</p><h3>My flowers</h3></div><span class="garden-decoration">✿ ❀ ✿</span></div><div id="flower-collection" class="flower-collection"><p class="empty-message">Your first flower is waiting to bloom!</p></div></div>
+      <div class="panel garden-panel"><div class="panel-heading"><div><p class="eyebrow">A FLOWER FOR EVERY MILESTONE</p><h3>Flower field guide</h3></div></div><div id="flower-field-guide" class="flower-field-guide"></div></div>
+      <div class="panel garden-panel"><div class="panel-heading"><div><p class="eyebrow">MAKE IT YOURS</p><h3>Garden decorations</h3></div></div><p class="garden-helper">Unlock little decorations as you make progress.</p><div id="garden-decorations" class="garden-decorations"><p class="empty-message">Your garden decorations will appear here ♡</p></div></div>
+      <div class="panel garden-panel"><div class="panel-heading"><div><p class="eyebrow">LITTLE WINS</p><h3>My achievements</h3></div></div><div id="garden-achievements" class="garden-achievements"><p class="empty-message">Your achievements will appear here as you make progress.</p></div></div>
+      <div class="quote-card garden-quote-card"><div class="quote-flower-decoration">🌼</div><p class="eyebrow">A THOUGHT TO TAKE WITH YOU</p><blockquote id="garden-daily-quote">You are allowed to grow at your own pace.</blockquote><p class="quote-author" id="garden-quote-author">— A StudySpace reminder</p><div class="quote-badges" id="garden-quote-badges"></div><label class="garden-toggle"><input type="checkbox" id="flower-badges-toggle" checked><span>Show flower badges with quotes</span></label></div>
+    </section>
+
+    <section class="page" id="page-settings">
+      <div class="section-intro"><p class="eyebrow">MAKE YOUR SPACE YOURS</p><h2>Personalization</h2><p>A little corner that feels like you.</p></div>
+      <div class="panel settings-panel"><div class="panel-heading"><div><p class="eyebrow">COLOR YOUR WORLD</p><h3>Choose your theme</h3></div></div>
+        <div class="theme-grid">
+          <button class="theme-option" data-theme="pink"><span class="theme-swatches"><i style="background:#f8dce8"></i><i style="background:#e9aeca"></i><i style="background:#c979a2"></i></span><strong>Sakura Dreams</strong><small>Soft pinks</small></button>
+          <button class="theme-option" data-theme="lavender"><span class="theme-swatches"><i style="background:#e7ddf7"></i><i style="background:#c4afe8"></i><i style="background:#9275c4"></i></span><strong>Lavender Fields</strong><small>Dreamy purples</small></button>
+          <button class="theme-option" data-theme="blue"><span class="theme-swatches"><i style="background:#dcecf9"></i><i style="background:#a9cce9"></i><i style="background:#729fc9"></i></span><strong>Blue Bell</strong><small>Pastel blues</small></button>
+          <button class="theme-option" data-theme="buttercream"><span class="theme-swatches"><i style="background:#fff1c9"></i><i style="background:#f3d98e"></i><i style="background:#d8b65c"></i></span><strong>Buttercream</strong><small>Soft yellows</small></button>
+          <button class="theme-option" data-theme="mint"><span class="theme-swatches"><i style="background:#d9f0e2"></i><i style="background:#a8d7bc"></i><i style="background:#6da98a"></i></span><strong>Mint Gardens</strong><small>Fresh greens</small></button>
+          <button class="theme-option" data-theme="peach"><span class="theme-swatches"><i style="background:#ffe2d5"></i><i style="background:#f5b99e"></i><i style="background:#d98b6c"></i></span><strong>Peachy Keen</strong><small>Peachy tones</small></button>
+        </div>
+      </div>
+      <div class="panel settings-panel"><div class="panel-heading"><div><p class="eyebrow">YOUR PREFERRED LOOK</p><h3>Appearance</h3></div></div><div class="setting-row"><div><strong>Dark mode</strong><p>Give your StudySpace a softer nighttime look.</p></div><label class="switch"><input type="checkbox" id="settings-theme-toggle"><span class="switch-slider"></span></label></div></div>
+    </section>
+  </main>
+</div>
+<script src="./script.js"></script>
+</body>
+</html>
