@@ -1753,3 +1753,40 @@ body {
   min-width: 0;
   overflow-x: hidden;
 }
+/* CUSTOM TIMER VISIBILITY FIX */
+#custom-timer-area[hidden] {
+  display: none !important;
+}
+
+#custom-timer-area:not([hidden]) {
+  display: block !important;
+  margin: 20px auto;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--panel-bg, #f8f3ff);
+}
+
+#custom-timer-area label {
+  display: block;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.custom-timer-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#custom-minutes {
+  width: 100px;
+  padding: 10px;
+  border: 1px solid var(--border-color, #ddd);
+  border-radius: 10px;
+  font: inherit;
+}
+
+#set-custom-timer {
+  cursor: pointer;
+}
